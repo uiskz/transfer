@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Uiskz\Transfer;
+
+use Uiskz\Travel\ProviderInterface;
+use Uiskz\Travel\CreateReservationParams;
+use Uiskz\Travel\ReservationIdentity;
+
+/**
+ * Contract of a transfer provider: places, search, pickup time, booking, retrieving and cancelling reservations.
+ * @author Ignat Suprun <i.suprun@uis.kz>
+ * @package Uiskz\Transfer
+ * @version 1.0.0
+ */
+interface TransferProviderInterface extends ProviderInterface
+{
+    /**
+     * Finds airports, railway stations and addresses by text, for autocomplete.
+     *
+     * @param string $query Part of a name or address
+     * @return list<Place>
+     */
+    public function searchPlaces(string $query): array;
+
+    /**
+     * Searches transfer options for the route and time; for a round trip options have return options set.
+     *
+     * @param TransferSearchRequest $request Route, time and passengers
+     * @return TransferSearchResponse Found options, possibly empty
+     */
+    public function search(TransferSearchRequest $request): TransferSearchResponse;
+
+    /**
+     * Returns the pickup time for the option and the flight or train time.
+     *
+     * @param PickupTimeRequest $request Chosen option and departure/arrival time
+     * @return PickupTimeCheck
+     */
+    public function getPickupTime(PickupTimeRequest $request): PickupTimeCheck;
+
+    /**
+     * Books the chosen option for the given trips and travelers.
+     *
+     * @param TransferCreateReservationParams $params
+     * @return TransferReservation Created reservation
+     */
+    public function createReservation(CreateReservationParams $params): TransferReservation;
+
+    /**
+     * Returns the current state of a reservation from the provider.
+     *
+     * @param ReservationIdentity $identity Reservation id and provider params from {@see TransferReservation::getIdentity()}
+     * @return TransferReservation
+     */
+    public function retrieveReservation(ReservationIdentity $identity): TransferReservation;
+
+    /**
+     * Returns whether the reservation can be cancelled right now and on what terms.
+     *
+     * @param ReservationIdentity $identity Reservation id and provider params from {@see TransferReservation::getIdentity()}
+     * @return CancellationTerms
+     */
+    public function getCancellationTerms(ReservationIdentity $identity): CancellationTerms;
+
+    /**
+     * Cancels the reservation.
+     *
+     * @param ReservationIdentity $identity Reservation id and provider params from {@see TransferReservation::getIdentity()}
+     * @return TransferReservation Reservation with the status after cancelling
+     */
+    public function cancelReservation(ReservationIdentity $identity): TransferReservation;
+}

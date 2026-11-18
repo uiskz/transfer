@@ -1,0 +1,125 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Uiskz\Transfer\Tests;
+
+use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Uiskz\Transfer\PricingType;
+use Uiskz\Transfer\ServiceType;
+use Uiskz\Transfer\Tests\Support\Fixtures;
+use Uiskz\Transfer\TransferOption;
+
+final class TransferOptionTest extends TestCase
+{
+    public function testDefaults(): void
+    {
+        $option = Fixtures::option();
+
+        $this->assertSame(ServiceType::Transfer, $option->serviceType);
+        $this->assertSame(PricingType::Fixed, $option->pricingType);
+        $this->assertSame([], $option->features);
+        $this->assertNull($option->freeWaitingMinutes);
+        $this->assertNull($option->returnOption);
+    }
+
+    public function testFreeOptionIsAllowed(): void
+    {
+        $this->assertSame(0.0, Fixtures::option(price: 0)->price);
+    }
+
+    public function testIdIsRequired(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        Fixtures::option(id: ' ');
+    }
+
+    public function testPriceCannotBeNegative(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        Fixtures::option(price: -1);
+    }
+
+    public static function invalidCurrencyProvider(): iterable
+    {
+        yield 'lower case' => ['kzt'];
+        yield 'too short' => ['KZ'];
+        yield 'too long' => ['KZTT'];
+        yield 'empty' => [''];
+    }
+
+    #[DataProvider('invalidCurrencyProvider')]
+    public function testCurrencyMustBeIsoCode(string $currency): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new TransferOption('price-1', 100, $currency, Fixtures::airport(), Fixtures::address(), Fixtures::vehicle());
+    }
+
+    public function testWithReturnOptionDoesNotChangeOriginal(): void
+    {
+        $there = Fixtures::option('there');
+        $back = Fixtures::option('back');
+
+        $paired = $there->withReturnOption($back);
+
+        $this->assertNotSame($there, $paired);
+        $this->assertSame($back, $paired->returnOption);
+        $this->assertNull($there->returnOption);
+        $this->assertSame('there', $paired->id);
+    }
+
+    public function testPairWithReturnBySameVehicleClass(): void
+    {
+        $result = TransferOption::pairWithReturn(
+            [Fixtures::option('there-comfort', 'Comfort'), Fixtures::option('there-van', 'Minivan')],
+            [Fixtures::option('back-van', 'Minivan'), Fixtures::option('back-comfort', 'Comfort')],
+        );
+
+        $this->assertSame('back-comfort', $result[0]->returnOption?->id);
+        $this->assertSame('back-van', $result[1]->returnOption?->id);
+    }
+
+    public function testPairWithReturnTakesFirstMatch(): void
+    {
+        $result = TransferOption::pairWithReturn(
+            [Fixtures::option('there')],
+            [Fixtures::option('back-1'), Fixtures::option('back-2')],
+        );
+
+        $this->assertSame('back-1', $result[0]->returnOption?->id);
+    }
+
+    public function testPairWithReturnLeavesOptionWithoutMatch(): void
+    {
+        $result = TransferOption::pairWithReturn(
+            [Fixtures::option('there', 'Business')],
+            [Fixtures::option('back', 'Comfort')],
+        );
+
+        $this->assertNull($result[0]->returnOption);
+    }
+
+    public function testPairWithReturnKeepsReturnGivenByProvider(): void
+    {
+        $fromProvider = Fixtures::option('from-provider');
+
+        $result = TransferOption::pairWithReturn(
+            [Fixtures::option('there', returnOption: $fromProvider)],
+            [Fixtures::option('back')],
+        );
+
+        $this->assertSame($fromProvider, $result[0]->returnOption);
+    }
+
+    public function testPairWithReturnWithoutReturnOptions(): void
+    {
+        $there = [Fixtures::option('a'), Fixtures::option('b')];
+
+        $this->assertSame($there, TransferOption::pairWithReturn($there, []));
+    }
+}

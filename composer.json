@@ -1,0 +1,31 @@
+{
+  "name": "uiskz/transfer",
+  "description": "Common interfaces and types for Transfer content",
+  "homepage": "https://github.com/uiskz/transfer",
+  "license": "MIT",
+  "minimum-stability": "stable",
+  "autoload": {
+    "psr-4": {
+      "Uiskz\\Transfer\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Uiskz\\Transfer\\Tests\\": "tests/"
+    }
+  },
+  "authors": [
+    {
+      "name": "Ignat Suprun",
+      "email": "i.suprun@uis.kz"
+    }
+  ],
+  "require": {
+    "php": ">=8.3",
+    "uiskz/travel": "^1.0"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^12"
+  },
+  "scripts": { "test": "phpunit" }
+}
