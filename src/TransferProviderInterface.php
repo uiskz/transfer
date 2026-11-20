@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Uiskz\Transfer;
 
+use DateTimeImmutable;
 use Uiskz\Travel\ProviderInterface;
 use Uiskz\Travel\CreateReservationParams;
 use Uiskz\Travel\ReservationIdentity;
@@ -33,12 +34,23 @@ interface TransferProviderInterface extends ProviderInterface
     public function search(TransferSearchRequest $request): TransferSearchResponse;
 
     /**
-     * Returns the pickup time for the option and the flight or train time.
+     * Pickup time recommended by the provider for the option and the flight or train time.
      *
-     * @param PickupTimeRequest $request Chosen option and departure/arrival time
+     * @param string $optionId Id of the chosen {@see TransferOption}
+     * @param DateTimeImmutable $departureTime Flight or train departure/arrival time the pickup must match
+     * @return DateTimeImmutable
+     */
+    public function getRecommendedPickupTime(string $optionId, DateTimeImmutable $departureTime): DateTimeImmutable;
+
+    /**
+     * Checks whether the pickup time chosen by the traveler is acceptable for the flight or train time.
+     *
+     * @param string $optionId Id of the chosen {@see TransferOption}
+     * @param DateTimeImmutable $departureTime Flight or train departure/arrival time
+     * @param DateTimeImmutable $pickupTime Pickup time chosen by the traveler
      * @return PickupTimeCheck
      */
-    public function getPickupTime(PickupTimeRequest $request): PickupTimeCheck;
+    public function checkPickupTime(string $optionId, DateTimeImmutable $departureTime, DateTimeImmutable $pickupTime): PickupTimeCheck;
 
     /**
      * Books the chosen option for the given trips and travelers.

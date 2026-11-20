@@ -8,7 +8,6 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Uiskz\Transfer\PickupTimeCheck;
-use Uiskz\Transfer\PickupTimeRequest;
 
 final class PickupTimeTest extends TestCase
 {
@@ -47,20 +46,4 @@ final class PickupTimeTest extends TestCase
         new PickupTimeCheck(true, recommended: new DateTimeImmutable());
     }
 
-    public function testRequest(): void
-    {
-        $time = new DateTimeImmutable('2030-01-10 10:00');
-
-        $request = new PickupTimeRequest('price-1', $time);
-
-        $this->assertSame('price-1', $request->optionId);
-        $this->assertSame($time, $request->departureTime);
-    }
-
-    public function testRequestNeedsOptionId(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-
-        new PickupTimeRequest('', new DateTimeImmutable());
-    }
 }
