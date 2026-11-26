@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Uiskz\Transfer;
 
+use InvalidArgumentException;
 use Uiskz\Travel\Reservation;
 use Uiskz\Travel\ReservationIdentity;
 use Uiskz\Travel\Traveler;
@@ -45,7 +46,7 @@ final class TransferReservation extends Reservation
      * @param string $providerNumber Number shown to the traveler and support (iWay: booker_number)
      * @param string|null $providerStatus Raw provider status, e.g. "2"; business logic uses $status
      * @param array<string, mixed> $providerParams Provider-specific ids needed to retrieve or cancel, e.g. iWay transactions
-     * @throws \InvalidArgumentException If the id is empty, the total is negative, the currency is not an ISO code,
+     * @throws InvalidArgumentException If the id is empty, the total is negative, the currency is not an ISO code,
      *                                   the status is unknown or trips are not TransferTrip
      */
     public function __construct(
@@ -59,17 +60,17 @@ final class TransferReservation extends Reservation
         public array $providerParams = [],
     ) {
         if (trim($id) === '') {
-            throw new \InvalidArgumentException('Reservation id is required.');
+            throw new InvalidArgumentException('Reservation id is required.');
         }
         if ($total < 0) {
-            throw new \InvalidArgumentException('Total cannot be negative.');
+            throw new InvalidArgumentException('Total cannot be negative.');
         }
         if (preg_match('/^[A-Z]{3}$/', $currency) !== 1) {
-            throw new \InvalidArgumentException('Currency must be a 3-letter ISO code.');
+            throw new InvalidArgumentException('Currency must be a 3-letter ISO code.');
         }
         foreach ($trips as $trip) {
             if (!$trip instanceof TransferTrip) {
-                throw new \InvalidArgumentException('Trips must be ' . TransferTrip::class . '.');
+                throw new InvalidArgumentException('Trips must be ' . TransferTrip::class . '.');
             }
         }
 
@@ -87,12 +88,12 @@ final class TransferReservation extends Reservation
      * @param string $status One of the Reservation::STATUS_* constants
      * @param string|null $providerStatus Raw provider status
      * @return void
-     * @throws \InvalidArgumentException If the status is unknown
+     * @throws InvalidArgumentException If the status is unknown
      */
     public function changeStatus(string $status, ?string $providerStatus = null): void
     {
         if (!in_array($status, self::STATUSES, true)) {
-            throw new \InvalidArgumentException(sprintf('Unknown reservation status "%s".', $status));
+            throw new InvalidArgumentException(sprintf('Unknown reservation status "%s".', $status));
         }
 
         $this->status = $status;
@@ -100,7 +101,7 @@ final class TransferReservation extends Reservation
     }
 
     /**
-     * Whether the reservation is cancelled.
+     * Whether the reservation is canceled.
      *
      * @return bool
      */

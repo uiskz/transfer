@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Uiskz\Transfer;
 
+use InvalidArgumentException;
+
 /**
  * A place within a particular trip: when and by what the traveler arrives or departs there.
  * @author Ignat Suprun <i.suprun@uis.kz>
@@ -19,7 +21,7 @@ final readonly class TripPoint
      * @param string|null $terminal Airport terminal, if known
      * @param string|null $trainNumber Train number; only for a railway station
      * @param string|null $carriage Train carriage number, if known
-     * @throws \InvalidArgumentException If a flight is given not for an airport or a train not for a railway station
+     * @throws InvalidArgumentException If a flight is given not for an airport or a train not for a railway station
      */
     public function __construct(
         public Place $place,
@@ -30,10 +32,10 @@ final readonly class TripPoint
         public ?string $carriage = null,
     ) {
         if ($flightNumber !== null && !$place->isAirport()) {
-            throw new \InvalidArgumentException('Flight number is allowed only for an airport.');
+            throw new InvalidArgumentException('Flight number is allowed only for an airport.');
         }
         if ($trainNumber !== null && !$place->isRailwayStation()) {
-            throw new \InvalidArgumentException('Train number is allowed only for a railway station.');
+            throw new InvalidArgumentException('Train number is allowed only for a railway station.');
         }
     }
 }

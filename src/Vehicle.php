@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Uiskz\Transfer;
 
+use InvalidArgumentException;
+
 /**
  * Vehicle class of a transfer option.
  * @author Ignat Suprun <i.suprun@uis.kz>
@@ -18,7 +20,7 @@ final readonly class Vehicle
      * @param int|null $capacity Maximum number of passengers, if known
      * @param int|null $luggage Maximum number of suitcases, if known
      * @param string|null $imageUrl Full URL of the vehicle image, if any
-     * @throws \InvalidArgumentException If the capacity is not positive
+     * @throws InvalidArgumentException If the capacity is not positive
      */
     public function __construct(
         public string $class,
@@ -28,7 +30,7 @@ final readonly class Vehicle
         public ?string $imageUrl = null,
     ) {
         if ($capacity !== null && $capacity < 1) {
-            throw new \InvalidArgumentException('Capacity must be positive.');
+            throw new InvalidArgumentException('Capacity must be positive.');
         }
     }
 }

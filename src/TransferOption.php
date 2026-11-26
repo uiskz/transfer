@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Uiskz\Transfer;
 
+use InvalidArgumentException;
+
 /**
  * Transfer offer found by search and available for booking.
  * @author Ignat Suprun <i.suprun@uis.kz>
@@ -24,7 +26,7 @@ class TransferOption
      * @param list<OptionFeature> $features What is included, e.g. free waiting or a child seat
      * @param int|null $freeWaitingMinutes Free waiting time in minutes, if the provider tells
      * @param TransferOption|null $returnOption Matching option for the return trip, if the search was round trip
-     * @throws \InvalidArgumentException If the id is empty, the price is negative or the currency is not an ISO code
+     * @throws InvalidArgumentException If the id is empty, the price is negative or the currency is not an ISO code
      */
     public function __construct(
         public string $id,
@@ -40,13 +42,13 @@ class TransferOption
         public ?TransferOption $returnOption = null,
     ) {
         if (trim($id) === '') {
-            throw new \InvalidArgumentException('Option id is required.');
+            throw new InvalidArgumentException('Option id is required.');
         }
         if ($price < 0) {
-            throw new \InvalidArgumentException('Price cannot be negative.');
+            throw new InvalidArgumentException('Price cannot be negative.');
         }
         if (preg_match('/^[A-Z]{3}$/', $currency) !== 1) {
-            throw new \InvalidArgumentException('Currency must be a 3-letter ISO code.');
+            throw new InvalidArgumentException('Currency must be a 3-letter ISO code.');
         }
     }
 

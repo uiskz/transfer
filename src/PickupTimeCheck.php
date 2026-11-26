@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Uiskz\Transfer;
 
+use DateTimeImmutable;
+use InvalidArgumentException;
+
 /**
  * Result of checking the pickup time chosen by the traveler.
  * @author Ignat Suprun <i.suprun@uis.kz>
@@ -15,16 +18,16 @@ final readonly class PickupTimeCheck
     /**
      * @param bool $acceptable Whether the chosen pickup time is acceptable
      * @param string|null $message Why the time is not acceptable, as the provider says
-     * @param \DateTimeImmutable|null $recommended Time the provider suggests instead, if it tells
-     * @throws \InvalidArgumentException If a recommended time is given for an acceptable pickup time
+     * @param DateTimeImmutable|null $recommended Time the provider suggests instead, if it tells
+     * @throws InvalidArgumentException If a recommended time is given for an acceptable pickup time
      */
     public function __construct(
-        public bool $acceptable,
-        public ?string $message = null,
-        public ?\DateTimeImmutable $recommended = null,
+        public bool               $acceptable,
+        public ?string            $message = null,
+        public ?DateTimeImmutable $recommended = null,
     ) {
         if ($acceptable && $recommended !== null) {
-            throw new \InvalidArgumentException('Recommended time makes sense only for an unacceptable pickup time.');
+            throw new InvalidArgumentException('Recommended time makes sense only for an unacceptable pickup time.');
         }
     }
 
@@ -42,10 +45,10 @@ final readonly class PickupTimeCheck
      * Creates a result for a pickup time that is not acceptable.
      *
      * @param string|null $message Why the time is not acceptable
-     * @param \DateTimeImmutable|null $recommended Time the provider suggests instead
+     * @param DateTimeImmutable|null $recommended Time the provider suggests instead
      * @return self
      */
-    public static function rejected(?string $message = null, ?\DateTimeImmutable $recommended = null): self
+    public static function rejected(?string $message = null, ?DateTimeImmutable $recommended = null): self
     {
         return new self(false, $message, $recommended);
     }

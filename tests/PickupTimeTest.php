@@ -45,5 +45,4 @@ final class PickupTimeTest extends TestCase
 
         new PickupTimeCheck(true, recommended: new DateTimeImmutable());
     }
-
 }

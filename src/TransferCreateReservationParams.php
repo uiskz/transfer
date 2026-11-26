@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Uiskz\Transfer;
 
+use InvalidArgumentException;
 use Uiskz\Travel\ContactInformation;
 use Uiskz\Travel\CreateReservationParams;
 use Uiskz\Travel\Traveler;
@@ -27,7 +28,7 @@ final class TransferCreateReservationParams extends CreateReservationParams
      * @param ContactInformation $contacts Who the provider should notify about the reservation (booker or traveler)
      * @param TransferOption $option Chosen option; for a round trip the return one is in {@see TransferOption::$returnOption}
      * @param TransferTrip ...$trips Trips to book
-     * @throws \InvalidArgumentException If the search id is empty or no trips are given
+     * @throws InvalidArgumentException If the search id is empty or no trips are given
      */
     public function __construct(
         public string $searchId,
@@ -36,10 +37,10 @@ final class TransferCreateReservationParams extends CreateReservationParams
         TransferTrip ...$trips,
     ) {
         if (trim($searchId) === '') {
-            throw new \InvalidArgumentException('Search id is required.');
+            throw new InvalidArgumentException('Search id is required.');
         }
         if ($trips === []) {
-            throw new \InvalidArgumentException('At least one trip is required.');
+            throw new InvalidArgumentException('At least one trip is required.');
         }
 
         $this->contacts = $contacts;

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Uiskz\Transfer;
 
+use InvalidArgumentException;
+
 /**
  * A pickup or drop-off point: airport, railway station or address.
  * @author Ignat Suprun <i.suprun@uis.kz>
@@ -18,7 +20,7 @@ final readonly class Place
      * @param PlaceType $type Kind of the place
      * @param Coordinates|null $coordinates Coordinates of the place, if known
      * @param string|null $typeTitle Type name as the provider calls it, e.g. "Аэропорт"; for display only
-     * @throws \InvalidArgumentException If the id or title is empty
+     * @throws InvalidArgumentException If the id or title is empty
      */
     public function __construct(
         public string $id,
@@ -28,7 +30,7 @@ final readonly class Place
         public ?string $typeTitle = null,
     ) {
         if (trim($id) === '' || trim($title) === '') {
-            throw new \InvalidArgumentException('Place id and title are required.');
+            throw new InvalidArgumentException('Place id and title are required.');
         }
     }
 
