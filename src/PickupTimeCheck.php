@@ -22,8 +22,8 @@ final readonly class PickupTimeCheck
      * @throws InvalidArgumentException If a recommended time is given for an acceptable pickup time
      */
     public function __construct(
-        public bool               $acceptable,
-        public ?string            $message = null,
+        public bool $acceptable,
+        public ?string $message = null,
         public ?DateTimeImmutable $recommended = null,
     ) {
         if ($acceptable && $recommended !== null) {
@@ -34,11 +34,12 @@ final readonly class PickupTimeCheck
     /**
      * Creates a result for an acceptable pickup time.
      *
+     * @param string|null $message Warning from the provider, e.g. "delivery in time is not guaranteed"
      * @return self
      */
-    public static function acceptable(): self
+    public static function acceptable(?string $message = null): self
     {
-        return new self(true);
+        return new self(true, $message);
     }
 
     /**

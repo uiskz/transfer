@@ -20,6 +20,15 @@ final class PickupTimeTest extends TestCase
         $this->assertNull($check->recommended);
     }
 
+    public function testAcceptableWithWarning(): void
+    {
+        $check = PickupTimeCheck::acceptable('Delivery in time is not guaranteed');
+
+        $this->assertTrue($check->acceptable);
+        $this->assertSame('Delivery in time is not guaranteed', $check->message);
+        $this->assertNull($check->recommended);
+    }
+
     public function testRejected(): void
     {
         $time = new DateTimeImmutable('2030-01-10 08:30');
