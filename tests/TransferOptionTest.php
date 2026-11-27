@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Uiskz\Transfer\Tests;
 
+use DateTimeImmutable;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -23,6 +24,60 @@ final class TransferOptionTest extends TestCase
         $this->assertSame([], $option->features);
         $this->assertNull($option->freeWaitingMinutes);
         $this->assertNull($option->returnOption);
+        $this->assertNull($option->freeCancellationHours);
+        $this->assertNull($option->minBookingHours);
+        $this->assertSame([], $option->blackoutDates);
+    }
+
+    public function testBookingTermsAreKeptByWithReturnOption(): void
+    {
+        $option = $this->withTerms()->withReturnOption(Fixtures::option('back'));
+
+        $this->assertSame(2, $option->freeCancellationHours);
+        $this->assertSame(3, $option->minBookingHours);
+        $this->assertSame(['2026-12-31'], $option->blackoutDates);
+    }
+
+    public function testPickupTooSoonIsNotBookable(): void
+    {
+        $now = new DateTimeImmutable('2026-12-20 10:00');
+
+        $this->assertFalse($this->withTerms()->isBookableFor(new DateTimeImmutable('2026-12-20 12:59'), $now));
+        $this->assertTrue($this->withTerms()->isBookableFor(new DateTimeImmutable('2026-12-20 13:00'), $now));
+    }
+
+    public function testBlackoutDateIsNotBookable(): void
+    {
+        $now = new DateTimeImmutable('2026-12-20 10:00');
+
+        $this->assertFalse($this->withTerms()->isBookableFor(new DateTimeImmutable('2026-12-31 15:00'), $now));
+    }
+
+    public function testWithoutTermsEveryTimeIsBookable(): void
+    {
+        $this->assertTrue(Fixtures::option()->isBookableFor(new DateTimeImmutable('2026-12-31 15:00'), new DateTimeImmutable('2026-12-31 14:59')));
+    }
+
+    public function testNegativeHoursAreRejected(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new TransferOption('price-1', 1, 'KZT', Fixtures::airport(), Fixtures::address(), Fixtures::vehicle(), freeCancellationHours: -1);
+    }
+
+    public function testBlackoutDateMustBeYmd(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new TransferOption('price-1', 1, 'KZT', Fixtures::airport(), Fixtures::address(), Fixtures::vehicle(), blackoutDates: ['31.12.2026']);
+    }
+
+    private function withTerms(): TransferOption
+    {
+        return new TransferOption(
+            'price-1', 1, 'KZT', Fixtures::airport(), Fixtures::address(), Fixtures::vehicle(),
+            freeCancellationHours: 2, minBookingHours: 3, blackoutDates: ['2026-12-31'],
+        );
     }
 
     public function testFreeOptionIsAllowed(): void

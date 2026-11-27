@@ -10,7 +10,8 @@ use Uiskz\Travel\CreateReservationParams;
 use Uiskz\Travel\ReservationIdentity;
 
 /**
- * Contract of a transfer provider: places, search, pickup time, booking, retrieving and cancelling reservations.
+ * Contract of a transfer provider: places, search, pickup time, booking, confirming, retrieving and cancelling
+ * reservations.
  * @author Ignat Suprun <i.suprun@uis.kz>
  * @package Uiskz\Transfer
  * @version 1.0.0
@@ -59,6 +60,16 @@ interface TransferProviderInterface extends ProviderInterface
      * @return TransferReservation Created reservation
      */
     public function createReservation(CreateReservationParams $params): TransferReservation;
+
+    /**
+     * Confirms a created reservation after it is paid on our side, so that the provider carries it out.
+     * Until it is confirmed the provider may not show it, carry it out or let it be canceled
+     * (iWay: POST /orders/approve/{transaction}).
+     *
+     * @param ReservationIdentity $identity Reservation id and provider params from {@see TransferReservation::getIdentity()}
+     * @return TransferReservation Reservation with the status after confirming
+     */
+    public function confirmReservation(ReservationIdentity $identity): TransferReservation;
 
     /**
      * Returns the current state of a reservation from the provider.

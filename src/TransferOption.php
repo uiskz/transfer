@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Uiskz\Transfer;
 
+use DateMalformedStringException;
+use DateTimeImmutable;
 use InvalidArgumentException;
 
 /**
@@ -26,7 +28,13 @@ class TransferOption
      * @param list<OptionFeature> $features What is included, e.g. free waiting or a child seat
      * @param int|null $freeWaitingMinutes Free waiting time in minutes, if the provider tells
      * @param TransferOption|null $returnOption Matching option for the return trip, if the search was round trip
-     * @throws InvalidArgumentException If the id is empty, the price is negative or the currency is not an ISO code
+     * @param int|null $freeCancellationHours Cancelling is free until this many hours before the pickup;
+     *                                        null - the provider does not tell
+     * @param int|null $minBookingHours The pickup must be at least this many hours after booking;
+     *                                  null - the provider does not tell
+     * @param list<string> $blackoutDates Dates ("Y-m-d") on which the option cannot be booked
+     * @throws InvalidArgumentException If the id is empty, the price is negative, the currency is not an ISO code,
+     *                                  hours are negative or a blackout date is not "Y-m-d"
      */
     public function __construct(
         public string $id,
@@ -40,6 +48,9 @@ class TransferOption
         public array $features = [],
         public ?int $freeWaitingMinutes = null,
         public ?TransferOption $returnOption = null,
+        public ?int $freeCancellationHours = null,
+        public ?int $minBookingHours = null,
+        public array $blackoutDates = [],
     ) {
         if (trim($id) === '') {
             throw new InvalidArgumentException('Option id is required.');
@@ -50,6 +61,38 @@ class TransferOption
         if (preg_match('/^[A-Z]{3}$/', $currency) !== 1) {
             throw new InvalidArgumentException('Currency must be a 3-letter ISO code.');
         }
+        if (($freeCancellationHours ?? 0) < 0 || ($minBookingHours ?? 0) < 0) {
+            throw new InvalidArgumentException('Hours cannot be negative.');
+        }
+        foreach ($blackoutDates as $date) {
+            if (!is_string($date) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
+                throw new InvalidArgumentException('Blackout dates must be "Y-m-d" strings.');
+            }
+        }
+    }
+
+    /**
+     * Whether the option can be booked for a pickup at this time: not on a blackout date and not earlier than
+     * {@see $minBookingHours} after now.
+     *
+     * @param DateTimeImmutable $pickupTime Pickup time in the time zone of the pickup point
+     * @param DateTimeImmutable|null $now Current time; null - real current time (for tests)
+     * @return bool
+     * @throws DateMalformedStringException
+     */
+    public function isBookableFor(DateTimeImmutable $pickupTime, ?DateTimeImmutable $now = null): bool
+    {
+        if (in_array($pickupTime->format('Y-m-d'), $this->blackoutDates, true)) {
+            return false;
+        }
+        if ($this->minBookingHours !== null) {
+            $earliest = ($now ?? new DateTimeImmutable('now', $pickupTime->getTimezone()))
+                ->modify('+' . $this->minBookingHours . ' hours');
+
+            return $pickupTime >= $earliest;
+        }
+
+        return true;
     }
 
     /**
@@ -63,7 +106,7 @@ class TransferOption
         return new self(
             $this->id, $this->price, $this->currency, $this->from, $this->to, $this->vehicle,
             $this->serviceType, $this->pricingType, $this->features, $this->freeWaitingMinutes,
-            $returnOption,
+            $returnOption, $this->freeCancellationHours, $this->minBookingHours, $this->blackoutDates,
         );
     }
 
