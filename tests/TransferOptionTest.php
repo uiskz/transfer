@@ -62,20 +62,20 @@ final class TransferOptionTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        new TransferOption('price-1', 1, 'KZT', Fixtures::airport(), Fixtures::address(), Fixtures::vehicle(), freeCancellationHours: -1);
+        new TransferOption('price-1', 1, 'KZT', '7', Fixtures::airport(), Fixtures::address(), Fixtures::vehicle(), freeCancellationHours: -1);
     }
 
     public function testBlackoutDateMustBeYmd(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
-        new TransferOption('price-1', 1, 'KZT', Fixtures::airport(), Fixtures::address(), Fixtures::vehicle(), blackoutDates: ['31.12.2026']);
+        new TransferOption('price-1', 1, 'KZT', '7', Fixtures::airport(), Fixtures::address(), Fixtures::vehicle(), blackoutDates: ['31.12.2026']);
     }
 
     private function withTerms(): TransferOption
     {
         return new TransferOption(
-            'price-1', 1, 'KZT', Fixtures::airport(), Fixtures::address(), Fixtures::vehicle(),
+            'price-1', 1, 'KZT', '7', Fixtures::airport(), Fixtures::address(), Fixtures::vehicle(),
             freeCancellationHours: 2, minBookingHours: 3, blackoutDates: ['2026-12-31'],
         );
     }
@@ -112,7 +112,7 @@ final class TransferOptionTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        new TransferOption('price-1', 100, $currency, Fixtures::airport(), Fixtures::address(), Fixtures::vehicle());
+        new TransferOption('price-1', 100, $currency, '7', Fixtures::airport(), Fixtures::address(), Fixtures::vehicle());
     }
 
     public function testWithReturnOptionDoesNotChangeOriginal(): void

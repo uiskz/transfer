@@ -63,7 +63,7 @@ interface TransferProviderInterface extends ProviderInterface
 
     /**
      * Confirms a created reservation after it is paid on our side, so that the provider carries it out.
-     * Until it is confirmed the provider may not show it, carry it out or let it be canceled
+     * Until it is confirmed the provider may not show it, carry it out or let it be cancelled
      * (iWay: POST /orders/approve/{transaction}).
      *
      * @param ReservationIdentity $identity Reservation id and provider params from {@see TransferReservation::getIdentity()}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Uiskz\Transfer;
 
+use DateTimeImmutable;
 use InvalidArgumentException;
 
 /**
@@ -16,7 +17,7 @@ final readonly class TripPoint
 {
     /**
      * @param Place $place The place itself
-     * @param \DateTimeImmutable|null $time Pickup time for the start point; arrival time for the finish point, if known
+     * @param DateTimeImmutable|null $time Pickup time for the start point; arrival time for the finish point, if known
      * @param string|null $flightNumber Flight number; only for an airport
      * @param string|null $terminal Airport terminal, if known
      * @param string|null $trainNumber Train number; only for a railway station
@@ -25,7 +26,7 @@ final readonly class TripPoint
      */
     public function __construct(
         public Place $place,
-        public ?\DateTimeImmutable $time = null,
+        public ?DateTimeImmutable $time = null,
         public ?string $flightNumber = null,
         public ?string $terminal = null,
         public ?string $trainNumber = null,

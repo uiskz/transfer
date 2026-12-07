@@ -50,6 +50,7 @@ final class Fixtures
             id: $id,
             price: $price,
             currency: 'KZT',
+            providerId: '7',
             from: self::airport(),
             to: self::address(),
             vehicle: self::vehicle($vehicleClass),

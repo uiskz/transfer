@@ -36,7 +36,7 @@ final readonly class CancellationTerms
     }
 
     /**
-     * Whether the reservation can be canceled right now without penalty.
+     * Whether the reservation can be cancelled right now without penalty.
      *
      * @return bool False also when the penalty is unknown
      */

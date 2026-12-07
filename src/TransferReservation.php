@@ -101,7 +101,7 @@ final class TransferReservation extends Reservation
     }
 
     /**
-     * Whether the reservation is canceled.
+     * Whether the reservation is cancelled.
      *
      * @return bool
      */

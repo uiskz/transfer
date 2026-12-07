@@ -27,13 +27,13 @@ final readonly class TransferSearchRequest
      *                                   the return is not after the departure or there are no passengers
      */
     public function __construct(
-        public string             $id,
-        public Place              $from,
-        public Place              $to,
-        public DateTimeImmutable  $departureAt,
+        public string $id,
+        public Place $from,
+        public Place $to,
+        public DateTimeImmutable $departureAt,
         public ?DateTimeImmutable $returnAt = null,
-        public int                $passengers = 1,
-        ?DateTimeImmutable        $now = null,
+        public int $passengers = 1,
+        ?DateTimeImmutable $now = null,
     ) {
         if (trim($id) === '') {
             throw new InvalidArgumentException('Search id is required.');

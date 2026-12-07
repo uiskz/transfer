@@ -20,6 +20,8 @@ class TransferOption
      * @param string $id Provider offer id (iWay: price_id); used to book this option
      * @param float $price Price for the whole vehicle, not per passenger
      * @param string $currency ISO 4217 currency code of the price, e.g. "KZT"
+     * @param string $providerId Provider that found the option (its providerID from the config, e.g. "7"):
+     *                           tells the application which provider to book the option with
      * @param Place $from Pickup point
      * @param Place $to Drop-off point
      * @param Vehicle $vehicle Vehicle class of the option
@@ -40,6 +42,7 @@ class TransferOption
         public string $id,
         public float $price,
         public string $currency,
+        public string $providerId,
         public Place $from,
         public Place $to,
         public Vehicle $vehicle,
@@ -104,7 +107,7 @@ class TransferOption
     public function withReturnOption(?TransferOption $returnOption): self
     {
         return new self(
-            $this->id, $this->price, $this->currency, $this->from, $this->to, $this->vehicle,
+            $this->id, $this->price, $this->currency, $this->providerId, $this->from, $this->to, $this->vehicle,
             $this->serviceType, $this->pricingType, $this->features, $this->freeWaitingMinutes,
             $returnOption, $this->freeCancellationHours, $this->minBookingHours, $this->blackoutDates,
         );
