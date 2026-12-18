@@ -19,12 +19,17 @@ use Uiskz\Travel\ReservationIdentity;
 interface TransferProviderInterface extends ProviderInterface
 {
     /**
-     * Finds airports, railway stations and addresses by text, for autocomplete.
+     * Finds airports, railway stations, hotels and addresses by text, for autocomplete.
+     *
+     * Given a place and a radius, places within the radius around it come first, e.g. the airports near the pickup
+     * address chosen before; places farther away are not excluded.
      *
      * @param string $query Part of a name or address
+     * @param string|null $nearPlaceId Id of a {@see Place} found before, around which places come first
+     * @param int|null $radius Radius around $nearPlaceId, meters; ignored without $nearPlaceId
      * @return list<Place>
      */
-    public function searchPlaces(string $query): array;
+    public function searchPlaces(string $query, ?string $nearPlaceId = null, ?int $radius = null): array;
 
     /**
      * Searches transfer options for the route and time; for a round trip options have return options set.

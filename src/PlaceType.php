@@ -21,6 +21,9 @@ enum PlaceType: string
     /** Railway station: a train number can be given for the trip point */
     case RailwayStation = 'railway_station';
 
+    /** Hotel or other lodging; for the trip it is an address */
+    case Hotel = 'hotel';
+
     /** Any other kind the provider returns */
     case Other = 'other';
 }

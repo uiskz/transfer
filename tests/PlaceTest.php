@@ -28,6 +28,9 @@ final class PlaceTest extends TestCase
         $this->assertTrue((new Place('ALA', 'Airport', PlaceType::Airport))->isAirport());
         $this->assertTrue((new Place('ALA-1', 'Station', PlaceType::RailwayStation))->isRailwayStation());
         $this->assertFalse((new Place('ALA-1', 'Station', PlaceType::RailwayStation))->isAirport());
+        $this->assertTrue((new Place('RIX', 'Rixos Almaty', PlaceType::Hotel))->isHotel());
+        $this->assertFalse((new Place('RIX', 'Rixos Almaty', PlaceType::Hotel))->isAirport());
+        $this->assertFalse((new Place('RIX', 'Rixos Almaty', PlaceType::Hotel))->isRailwayStation());
     }
 
     public static function blankProvider(): iterable

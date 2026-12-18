@@ -45,6 +45,16 @@ final readonly class Place
     }
 
     /**
+     * Whether the place is a hotel.
+     *
+     * @return bool
+     */
+    public function isHotel(): bool
+    {
+        return $this->type === PlaceType::Hotel;
+    }
+
+    /**
      * Whether the place is a railway station.
      *
      * @return bool
