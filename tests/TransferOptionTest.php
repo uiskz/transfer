@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Uiskz\Transfer\AdditionalService;
 use Uiskz\Transfer\PricingType;
 use Uiskz\Transfer\ServiceType;
 use Uiskz\Transfer\Tests\Support\Fixtures;
@@ -27,6 +28,50 @@ final class TransferOptionTest extends TestCase
         $this->assertNull($option->freeCancellationHours);
         $this->assertNull($option->minBookingHours);
         $this->assertSame([], $option->blackoutDates);
+        $this->assertSame([], $option->additionalServices);
+    }
+
+    public function testAdditionalServiceIsFoundById(): void
+    {
+        $seat = new AdditionalService('291', 'booster', 'Бустер', 2000.0, 'KZT', childSeat: true);
+        $option = $this->withServices($seat);
+
+        $this->assertSame($seat, $option->additionalService('291'));
+        $this->assertNull($option->additionalService('999'));
+    }
+
+    public function testAdditionalServicesAreKeptByWithReturnOption(): void
+    {
+        $seat = new AdditionalService('291', 'booster', 'Бустер', 2000.0, 'KZT', childSeat: true);
+
+        $option = $this->withServices($seat)->withReturnOption(Fixtures::option('back'));
+
+        $this->assertSame([$seat], $option->additionalServices);
+    }
+
+    /**
+     * An option cached before the services were added reads as having none.
+     */
+    public function testOptionSerializedWithoutServicesHasNone(): void
+    {
+        $serialized = str_replace('s:18:"additionalServices";a:0:{}', '', serialize(Fixtures::option()));
+        $serialized = preg_replace_callback('/O:(\d+):"([^"]+)":(\d+):/', static fn(array $m): string => $m[2] === TransferOption::class
+            ? 'O:' . $m[1] . ':"' . $m[2] . '":' . ((int) $m[3] - 1) . ':' : $m[0], $serialized, 1);
+
+        $option = unserialize($serialized);
+
+        $this->assertInstanceOf(TransferOption::class, $option);
+        $this->assertSame([], $option->additionalServices);
+    }
+
+    public function testAdditionalServicesMustBeAdditionalServiceObjects(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new TransferOption(
+            'price-1', 1.0, 'KZT', '7', Fixtures::airport(), Fixtures::address(), Fixtures::vehicle(),
+            additionalServices: [['id' => '291']],
+        );
     }
 
     public function testBookingTermsAreKeptByWithReturnOption(): void
@@ -70,6 +115,14 @@ final class TransferOptionTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
 
         new TransferOption('price-1', 1, 'KZT', '7', Fixtures::airport(), Fixtures::address(), Fixtures::vehicle(), blackoutDates: ['31.12.2026']);
+    }
+
+    private function withServices(AdditionalService ...$services): TransferOption
+    {
+        return new TransferOption(
+            'price-1', 1.0, 'KZT', '7', Fixtures::airport(), Fixtures::address(), Fixtures::vehicle(),
+            additionalServices: $services,
+        );
     }
 
     private function withTerms(): TransferOption

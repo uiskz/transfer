@@ -17,6 +17,12 @@ use InvalidArgumentException;
 class TransferOption
 {
     /**
+     * @var list<AdditionalService> Extra services the traveler may order with the trip; declared with a default
+     *                              so that options serialized before it was added read as having none
+     */
+    public array $additionalServices = [];
+
+    /**
      * @param string $id Provider offer id (iWay: price_id); used to book this option
      * @param float $price Price for the whole vehicle, not per passenger
      * @param string $currency ISO 4217 currency code of the price, e.g. "KZT"
@@ -35,8 +41,10 @@ class TransferOption
      * @param int|null $minBookingHours The pickup must be at least this many hours after booking;
      *                                  null - the provider does not tell
      * @param list<string> $blackoutDates Dates ("Y-m-d") on which the option cannot be booked
+     * @param list<AdditionalService> $additionalServices Extra services the traveler may order with the trip
      * @throws InvalidArgumentException If the id is empty, the price is negative, the currency is not an ISO code,
-     *                                  hours are negative or a blackout date is not "Y-m-d"
+     *                                  hours are negative, a blackout date is not "Y-m-d"
+     *                                  or a service is not AdditionalService
      */
     public function __construct(
         public string $id,
@@ -54,6 +62,7 @@ class TransferOption
         public ?int $freeCancellationHours = null,
         public ?int $minBookingHours = null,
         public array $blackoutDates = [],
+        array $additionalServices = [],
     ) {
         if (trim($id) === '') {
             throw new InvalidArgumentException('Option id is required.');
@@ -72,6 +81,29 @@ class TransferOption
                 throw new InvalidArgumentException('Blackout dates must be "Y-m-d" strings.');
             }
         }
+        foreach ($additionalServices as $service) {
+            if (!$service instanceof AdditionalService) {
+                throw new InvalidArgumentException('Additional services must be ' . AdditionalService::class . '.');
+            }
+        }
+        $this->additionalServices = array_values($additionalServices);
+    }
+
+    /**
+     * Finds an extra service of the option by its id.
+     *
+     * @param string $id Provider id of the service
+     * @return AdditionalService|null The service, or null if the option has none with this id
+     */
+    public function additionalService(string $id): ?AdditionalService
+    {
+        foreach ($this->additionalServices as $service) {
+            if ($service->id === $id) {
+                return $service;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -110,6 +142,7 @@ class TransferOption
             $this->id, $this->price, $this->currency, $this->providerId, $this->from, $this->to, $this->vehicle,
             $this->serviceType, $this->pricingType, $this->features, $this->freeWaitingMinutes,
             $returnOption, $this->freeCancellationHours, $this->minBookingHours, $this->blackoutDates,
+            $this->additionalServices,
         );
     }
 

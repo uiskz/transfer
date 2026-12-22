@@ -21,14 +21,23 @@ class TransferTrip
     public array $travelers;
 
     /**
+     * @var list<string> Ids of the extra services of the option ordered for the trip; declared with a default
+     *                   so that trips serialized before it was added (in stored reservations) read as having none
+     */
+    public array $additionalServices = [];
+
+    /**
      * @param string $optionId Id of the chosen {@see TransferOption}
      * @param TripPoint $from Pickup point; its time is required
      * @param TripPoint $to Drop-off point
      * @param list<Traveler> $travelers Travelers of the trip, at least one
      * @param string $signText Text on the meet-and-greet sign
      * @param string $comment Comment for the driver
+     * @param list<string> $additionalServices Ids of the extra services of the option ordered for the trip
+     *                                         ({@see AdditionalService::$id})
      * @throws InvalidArgumentException If the option id is empty, the pickup time is missing,
-     *                                   there are no travelers or a traveler is not Traveler
+     *                                   there are no travelers, a traveler is not Traveler
+     *                                   or a service id is empty
      */
     public function __construct(
         public string $optionId,
@@ -37,6 +46,7 @@ class TransferTrip
         array $travelers,
         public string $signText = '',
         public string $comment = '',
+        array $additionalServices = [],
     ) {
         if (trim($optionId) === '') {
             throw new InvalidArgumentException('Option id is required.');
@@ -52,6 +62,12 @@ class TransferTrip
                 throw new InvalidArgumentException('Travelers must be ' . Traveler::class . '.');
             }
         }
+        foreach ($additionalServices as $id) {
+            if (!is_string($id) || trim($id) === '') {
+                throw new InvalidArgumentException('Additional service ids must be non-empty strings.');
+            }
+        }
         $this->travelers = array_values($travelers);
+        $this->additionalServices = array_values(array_unique($additionalServices));
     }
 }
